@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Benchmark Evaluation Instrument</title>
+<style>
+  :root{
+    --ink:#1A1814;
+    --ink-dim:#6B6560;
+    --ink-faint:#9E958C;
+    --bg:#F7F3EE;
+    --bg-raised:#EFE7DB;
+    --bg-card:#FFFFFF;
+    --rule:#E2D9CB;
+    --accent:#D4576A;
+    --accent-tint:#F7E3E6;
+    --accent-deep:#A83B4C;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'IBM Plex Mono', 'SF Mono', 'Courier New', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sheet{
+    max-width:840px;
+    margin:0 auto;
+    padding:56px 28px 100px;
+  }
+
+  /* ===== Header / masthead ===== */
+  .masthead{
+    border-bottom:2px solid var(--accent);
+    padding-bottom:22px;
+    margin-bottom:8px;
+  }
+  .masthead-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-bottom:18px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:34px;
+    margin:0 0 6px;
+    letter-spacing:.01em;
+  }
+  .subtitle{
+    color:var(--ink-dim);
+    font-size:16px;
+    font-style:italic;
+    margin:0;
+    max-width:56ch;
+  }
+  .core-question{
+    margin-top:26px;
+    padding:18px 20px;
+    background:var(--bg-raised);
+    border-left:3px solid var(--accent);
+    font-size:15px;
+    color:var(--ink);
+  }
+  .core-question b{color:var(--accent);font-weight:600;}
+
+  /* ===== Instrument tracker ===== */
+  .tracker{
+    display:flex;
+    gap:6px;
+    margin:34px 0 40px;
+    flex-wrap:wrap;
+  }
+  .tracker-item{
+    flex:1;
+    min-width:34px;
+    height:5px;
+    background:var(--rule);
+    border-radius:2px;
+    transition:background .25s ease;
+  }
+  .tracker-item.filled{background:var(--accent);}
+  .tracker-label{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-bottom:8px;
+    display:flex;
+    justify-content:space-between;
+  }
+
+  /* ===== Section / card ===== */
+  .card{
+    background:var(--bg-card);
+    border:1px solid var(--rule);
+    border-radius:3px;
+    margin-bottom:18px;
+    overflow:hidden;
+    box-shadow:0 1px 3px rgba(43,42,37,.06);
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:20px 22px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .card-num{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--accent);
+    width:22px;
+    flex-shrink:0;
+  }
+  .card-title{
+    font-family:var(--serif);
+    font-size:19px;
+    flex:1;
+    color:var(--ink);
+  }
+  .card-title small{
+    display:block;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink-faint);
+    letter-spacing:.04em;
+    margin-top:3px;
+    font-style:normal;
+  }
+  .chevron{
+    font-family:var(--mono);
+    color:var(--ink-faint);
+    font-size:14px;
+    transition:transform .2s ease;
+    flex-shrink:0;
+  }
+  .card.open .chevron{transform:rotate(90deg);color:var(--accent);}
+
+  .card-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s ease;
+  }
+  .card.open .card-body{max-height:2000px;}
+  .card-body-inner{
+    padding:0 22px 24px;
+    border-top:1px solid var(--rule);
+    padding-top:18px;
+  }
+
+  .checks{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:14px;
+    font-size:14px;
+  }
+  .checks td{
+    padding:9px 0;
+    vertical-align:top;
+    border-bottom:1px solid var(--rule);
+  }
+  .checks td:first-child{
+    width:34%;
+    color:var(--accent);
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.02em;
+    padding-right:16px;
+    text-transform:uppercase;
+  }
+  .checks tr:last-child td{border-bottom:none;}
+
+  .redflag{
+    background:var(--accent-tint);
+    border-left:3px solid var(--accent-deep);
+    padding:12px 16px;
+    font-size:13.5px;
+    color:#7A2E3A;
+    margin-bottom:14px;
+  }
+  .redflag b{color:var(--accent-deep);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:4px;}
+
+  /* explainer toggle */
+  .explain-btn{
+    background:none;
+    border:1px solid var(--accent);
+    color:var(--accent);
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:7px 12px;
+    border-radius:2px;
+    cursor:pointer;
+    margin-bottom:12px;
+  }
+  .explain-btn:hover{background:rgba(201,161,90,.1);}
+  .explain-panel{
+    display:none;
+    background:var(--bg-raised);
+    border:1px dashed var(--rule);
+    padding:14px 16px;
+    font-size:13.5px;
+    color:var(--ink-dim);
+    margin-bottom:14px;
+  }
+  .explain-panel.shown{display:block;}
+  .explain-panel em{color:var(--accent);font-style:normal;}
+
+  /* score row */
+  .score-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--rule);
+    flex-wrap:wrap;
+  }
+  .score-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .score-btns{display:flex;gap:6px;}
+  .score-btn{
+    width:32px;height:32px;
+    border-radius:50%;
+    border:1px solid var(--rule);
+    background:transparent;
+    color:var(--ink-dim);
+    font-family:var(--mono);
+    font-size:13px;
+    cursor:pointer;
+  }
+  .score-btn:hover{border-color:var(--accent);}
+  .score-btn.active{background:var(--accent);border-color:var(--accent);color:#FFFFFF;font-weight:700;}
+  .score-note{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-left:auto;
+  }
+
+  /* ===== Scorecard summary ===== */
+  .summary{
+    margin-top:40px;
+    background:var(--bg-raised);
+    border:1px solid var(--accent);
+    padding:24px 26px;
+  }
+  .summary h2{
+    font-family:var(--serif);
+    font-size:20px;
+    margin:0 0 4px;
+    font-weight:400;
+  }
+  .summary .sub{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:.05em;text-transform:uppercase;margin-bottom:18px;}
+  .summary-grid{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:8px 16px;
+    font-size:14px;
+    margin-bottom:18px;
+  }
+  .summary-grid .name{color:var(--ink-dim);}
+  .summary-grid .val{font-family:var(--mono);color:var(--ink);text-align:right;}
+  .summary-grid .val.unset{color:var(--ink-faint);}
+  .summary-total{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    border-top:1px solid var(--rule);
+    padding-top:16px;
+    margin-top:4px;
+  }
+  .summary-total .tlabel{font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint);}
+  .summary-total .tval{font-family:var(--serif);font-size:30px;color:var(--accent);}
+  .verdict{
+    margin-top:14px;
+    padding:12px 16px;
+    font-size:13.5px;
+    border-left:3px solid var(--ink-dim);
+    background:rgba(26,24,20,.04);
+    color:var(--ink);
+    display:none;
+  }
+  .verdict.show{display:block;}
+  .verdict.caution{border-left-color:var(--accent-deep);background:rgba(168,59,76,.07);}
+
+  /* ===== footer / one-liner ===== */
+  .oneliner{
+    margin-top:40px;
+    padding:22px 24px;
+    border:1px solid var(--accent);
+    text-align:center;
+  }
+  .oneliner .tag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+  .oneliner p{margin:0;font-size:15px;font-family:var(--serif);font-style:italic;color:var(--ink);}
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:24px;
+    justify-content:center;
+  }
+  .action-btn{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    background:transparent;
+    border:1px solid var(--rule);
+    color:var(--ink-dim);
+    padding:10px 18px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .action-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  @media (max-width:600px){
+    .sheet{padding:32px 16px 80px;}
+    h1{font-size:27px;}
+    .checks td:first-child{width:40%;font-size:10.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="masthead">
+    <div class="masthead-row">
+      <span>Reference Instrument</span>
+      <span id="dateStamp"></span>
+    </div>
+    <h1>Benchmark Evaluation Rubric</h1>
+    <p class="subtitle">A working instrument for assessing any AI benchmark's methodology, strengths, and weaknesses before you cite it, trust it, or let it inform a decision.</p>
+    <div class="core-question">
+      <b>Core question —</b> What is this benchmark actually a proxy for, and how far is that proxy from the thing I care about? Every check below is a lens on that distance.
+    </div>
+  </div>
+
+  <div class="tracker-label"><span>Sections reviewed</span><span id="trackerCount">0 / 7</span></div>
+  <div class="tracker" id="tracker"></div>
+
+  <div id="cards"></div>
+
+  <div class="summary">
+    <h2>Scorecard</h2>
+    <div class="sub">1 = weak · 5 = strong</div>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="summary-total">
+      <span class="tlabel">Total</span>
+      <span class="tval"><span id="totalVal">0</span> / 35</span>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+
+  <div class="oneliner">
+    <div class="tag">The one-line version</div>
+    <p>Before trusting a benchmark score, ask: what exactly does this test, could the model have seen it before, is the score statistically real, and does performance here actually predict performance where I need it? If you can't answer all four, treat the number as a weak signal, not evidence.</p>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn" onclick="resetAll()">Reset scores</button>
+    <button class="action-btn" onclick="window.print()">Save as PDF</button>
+  </div>
+
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    key: "construct",
+    title: "Construct Validity",
+    sub: "Does it measure what it claims?",
+    checks: [
+      ["Definition clarity", "Is the capability being tested precisely defined, or is it a vague umbrella (\"reasoning,\" \"understanding\")?"],
+      ["Task-construct alignment", "Do the tasks actually require the claimed skill, or can they be solved by a shortcut — pattern-matching, surface heuristics, memorized formats?"],
+      ["Ecological validity", "Do the tasks resemble real-world use, or are they artificial puzzle formats that reward test-taking skill over the underlying capability?"]
+    ],
+    redflag: "Benchmark name promises something broad (\"general intelligence,\" \"reasoning\") but tasks are narrow and formulaic — multiple choice, single-turn, closed-domain.",
+    explain: "This is the foundation check. If the construct is mushy, nothing downstream matters — a benchmark can have perfect statistics and zero data contamination and still tell you nothing, because it was never measuring the right thing. <em>Think of it like a research instrument's validity in the social sciences:</em> before you trust a score, you have to trust that the test operationalizes the concept correctly. Most benchmark hype dies right here."
+  },
+  {
+    key: "integrity",
+    title: "Data Integrity",
+    sub: "Can you trust the numbers?",
+    checks: [
+      ["Contamination", "Was benchmark data — or near-duplicates — likely in the training set? Check publication date vs. model training cutoff."],
+      ["Provenance", "Is the dataset human-curated, scraped, or model-generated? Who wrote the questions and answers — domain experts or crowdworkers?"],
+      ["Answer quality", "What's the known error rate in ground-truth labels? Many benchmarks have documented mislabeled examples — check if anyone's audited it."],
+      ["Static vs. dynamic", "Is this a fixed dataset (gameable over time) or a live/rotating one (harder to game, but harder to compare across time)?"]
+    ],
+    redflag: "No contamination analysis published, or the benchmark has been public a long time with no refresh — high scores may just mean \"seen it before.\"",
+    explain: "Contamination is the single most common way benchmark numbers mislead people. A model can score well not because it's capable, but because the test (or something very close to it) was in its training data. This is why newer, unpublished, or rotating benchmarks tend to be more trustworthy signals of genuine capability than old static ones — even if they're less well-known."
+  },
+  {
+    key: "design",
+    title: "Task Design",
+    sub: "Is the test itself well-built?",
+    checks: [
+      ["Difficulty distribution", "Is there a spread — easy, medium, hard — or is everything clustered near ceiling/floor, which is uninformative?"],
+      ["Format sensitivity", "Does the score change significantly with prompt phrasing, few-shot examples, or answer-extraction method? High sensitivity means a fragile signal."],
+      ["Single vs. multi-turn", "Does it test one-shot Q&A only, or capture iterative/agentic behavior if that's the claimed use case?"],
+      ["Task diversity", "Is it one narrow task type repeated, or does it sample varied task structures within the domain?"]
+    ],
+    redflag: "Small changes in prompt template swing scores by double digits — the benchmark is measuring prompt-robustness, not capability.",
+    explain: "Good task design is what separates a discriminating instrument from a coin flip. If every model scores near 100% or near 0%, the test has no resolving power at the level you need. And if scores swing wildly based on how you ask the question, you're measuring the harness, not the model."
+  },
+  {
+    key: "rigor",
+    title: "Scoring & Statistical Rigor",
+    sub: "Is the measurement itself sound?",
+    checks: [
+      ["Metric appropriateness", "Is accuracy the right metric, or does the task need something more nuanced — calibration, partial credit, human judgment?"],
+      ["Sample size", "Is the test set big enough that score differences are statistically meaningful, not noise?"],
+      ["Variance reporting", "Do they report confidence intervals / run-to-run variance, or just a single point estimate?"],
+      ["Grading method", "Human graders, exact-match string parsing, or LLM-as-judge? Each has known failure modes."]
+    ],
+    redflag: "Leaderboard reports scores to two decimal places with no error bars — false precision.",
+    explain: "This is where library science instincts pay off directly: source quality and citation rigor apply just as much to a benchmark's methodology section as to any dataset you'd evaluate for research. A one-point difference between two models is often meaningless if nobody reports variance across runs."
+  },
+  {
+    key: "saturation",
+    title: "Saturation & Lifecycle",
+    sub: "Is the benchmark still informative?",
+    checks: [
+      ["Frontier clustering", "If everyone's scoring 90%+, the benchmark has stopped discriminating between systems — it's saturated."],
+      ["Headroom", "Is there still a meaningful gap to human-expert performance or a theoretical ceiling?"],
+      ["Trend over time", "Is the benchmark still actively used by frontier labs, or has it been quietly retired or superseded?"]
+    ],
+    redflag: "Citing a saturated benchmark as evidence of current capability differences — it's no longer informative at the frontier, even if it was two years ago.",
+    explain: "Benchmarks have a lifecycle, like any instrument: introduced, adopted, saturated, retired. A benchmark that was the gold standard 18 months ago may now only distinguish weak models from strong ones, with zero resolving power among frontier systems. Always check where the field currently sits relative to the ceiling."
+  },
+  {
+    key: "gaming",
+    title: "Gaming & Incentive Effects",
+    sub: "Has the measure become the target?",
+    checks: [
+      ["Optimization pressure", "Has this benchmark become a target labs explicitly train or fine-tune against?"],
+      ["Public leaderboard effects", "Is there a public leaderboard creating incentive to overfit rather than generalize?"],
+      ["Benchmark-specific tricks", "Are there known techniques that boost score without improving underlying capability — special scaffolds built just for this test?"]
+    ],
+    redflag: "A model's benchmark score improved dramatically release-over-release while general user-reported quality didn't move — a signal of targeted optimization.",
+    explain: "This is Goodhart's Law in its purest form: \"when a measure becomes a target, it ceases to be a good measure.\" The more visible and prestigious a benchmark, the more likely it is being actively optimized against — which erodes exactly the signal you're trying to read."
+  },
+  {
+    key: "transfer",
+    title: "Transferability",
+    sub: "Does it predict what you actually care about?",
+    checks: [
+      ["Correlation with downstream use", "Has anyone validated that benchmark score predicts real-world task success in your domain?"],
+      ["Domain match", "Is the benchmark's domain close to your use case, or are you extrapolating across a big gap — e.g. using a coding benchmark to infer healthcare-writing quality?"],
+      ["Failure mode visibility", "Does the benchmark surface how models fail — useful for judgment — or just a pass/fail aggregate score?"]
+    ],
+    redflag: "Using an aggregate leaderboard rank to make a tool-selection decision for a task the benchmark never actually tested.",
+    explain: "This is the step people skip most often. A benchmark can pass every other check and still be the wrong evidence for your decision, if its domain doesn't match yours. The fix that actually closes this gap: run 5–10 tasks from your own real workflow through the models you're comparing. That's a benchmark of one, but it's the one that matters most."
+  }
+];
+
+const state = {}; // key -> {open: bool, score: int|null}
+SECTIONS.forEach(s => state[s.key] = {open: false, score: null});
+
+function render(){
+  const cardsEl = document.getElementById('cards');
+  cardsEl.innerHTML = '';
+  SECTIONS.forEach((s, i) => {
+    const st = state[s.key];
+    const card = document.createElement('div');
+    card.className = 'card' + (st.open ? ' open' : '');
+
+    const checksHTML = s.checks.map(c => `<tr><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('');
+    const scoreBtns = [1,2,3,4,5].map(n =>
+      `<button class="score-btn${st.score===n?' active':''}" onclick="setScore('${s.key}',${n},event)">${n}</button>`
+    ).join('');
+
+    card.innerHTML = `
+      <div class="card-head" onclick="toggleCard('${s.key}')">
+        <span class="card-num">0${i+1}</span>
+        <span class="card-title">${s.title}<small>${s.sub}</small></span>
+        <span class="chevron">›</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <table class="checks">${checksHTML}</table>
+          <div class="redflag"><b>Red flag</b>${s.redflag}</div>
+          <button class="explain-btn" onclick="toggleExplain('${s.key}', event)">Why this matters ▾</button>
+          <div class="explain-panel" id="explain-${s.key}">${s.explain}</div>
+          <div class="score-row">
+            <span class="score-label">Score</span>
+            <div class="score-btns">${scoreBtns}</div>
+            <span class="score-note">${st.score ? st.score+' / 5' : 'not yet scored'}</span>
+          </div>
+        </div>
+      </div>
+    `;
+    cardsEl.appendChild(card);
+  });
+  renderTracker();
+  renderSummary();
+}
+
+function toggleCard(key){
+  state[key].open = !state[key].open;
+  render();
+}
+
+function toggleExplain(key, evt){
+  evt.stopPropagation();
+  const panel = document.getElementById('explain-' + key);
+  panel.classList.toggle('shown');
+}
+
+function setScore(key, n, evt){
+  evt.stopPropagation();
+  state[key].score = (state[key].score === n) ? null : n;
+  render();
+}
+
+function renderTracker(){
+  const t = document.getElementById('tracker');
+  t.innerHTML = '';
+  let filled = 0;
+  SECTIONS.forEach(s => {
+    const has = state[s.key].score !== null;
+    if (has) filled++;
+    const el = document.createElement('div');
+    el.className = 'tracker-item' + (has ? ' filled' : '');
+    t.appendChild(el);
+  });
+  document.getElementById('trackerCount').textContent = filled + ' / 7';
+}
+
+function renderSummary(){
+  const grid = document.getElementById('summaryGrid');
+  grid.innerHTML = '';
+  let total = 0, scored = 0;
+  SECTIONS.forEach(s => {
+    const val = state[s.key].score;
+    if (val) { total += val; scored++; }
+    const row = document.createElement('div');
+    row.className = 'name';
+    row.textContent = s.title;
+    const valEl = document.createElement('div');
+    valEl.className = 'val' + (val ? '' : ' unset');
+    valEl.textContent = val ? val + ' / 5' : '—';
+    grid.appendChild(row);
+    grid.appendChild(valEl);
+  });
+  document.getElementById('totalVal').textContent = total;
+
+  const verdict = document.getElementById('verdict');
+  const lowCritical = ['construct','integrity','gaming'].some(k => state[k].score !== null && state[k].score <= 2);
+  if (scored === 0){
+    verdict.classList.remove('show','caution');
+    verdict.textContent = '';
+    return;
+  }
+  verdict.classList.add('show');
+  if (lowCritical){
+    verdict.classList.add('caution');
+    verdict.textContent = 'Caution: construct validity, data integrity, or gaming resistance scored low (≤2). Treat this benchmark as a weak signal regardless of how the other dimensions score — these three are load-bearing.';
+  } else {
+    verdict.classList.remove('caution');
+    verdict.textContent = scored === 7
+      ? 'All seven dimensions scored. Total of ' + total + '/35 — use this alongside your own spot-check on real tasks before letting it drive a decision.'
+      : 'Partial review (' + scored + '/7 scored). Keep going, or treat conclusions as provisional.';
+  }
+}
+
+function resetAll(){
+  SECTIONS.forEach(s => state[s.key].score = null);
+  render();
+}
+
+document.getElementById('dateStamp').textContent = new Date().toLocaleDateString('en-US', {year:'numeric', month:'short', day:'numeric'});
+
+render();
+</script>
+</body>
+</html>
