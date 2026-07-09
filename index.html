@@ -254,6 +254,13 @@
     cursor:pointer;
   }
   .score-btn:hover{border-color:var(--accent);}
+  .score-btn:focus-visible,
+  .explain-btn:focus-visible,
+  .action-btn:focus-visible,
+  .card-head:focus-visible{
+    outline:2px solid var(--ink-dim);
+    outline-offset:2px;
+  }
   .score-btn.active{background:var(--accent);border-color:var(--accent);color:#FFFFFF;font-weight:700;}
   .score-note{
     font-family:var(--mono);
@@ -276,7 +283,7 @@
   .notes-content{
     min-height:52px;
     padding:10px 12px;
-    background:var(--bg-raised);
+    background:var(--bg-card);
     border:1px solid var(--rule);
     border-radius:2px;
     font-family:var(--sans);
@@ -285,7 +292,10 @@
     color:var(--ink);
     outline:none;
   }
-  .notes-content:focus{border-color:var(--accent);}
+  .notes-content:focus{
+    border-color:var(--ink-dim);
+    box-shadow:0 0 0 3px rgba(26,24,20,.08);
+  }
   .notes-content:empty:before{
     content:attr(data-placeholder);
     color:var(--ink-faint);
@@ -559,7 +569,7 @@ function render(){
     ).join('');
 
     card.innerHTML = `
-      <div class="card-head" onclick="toggleCard('${s.key}')">
+      <div class="card-head" role="button" tabindex="0" aria-expanded="${st.open}" onclick="toggleCard('${s.key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCard('${s.key}');}">
         <span class="card-num">0${i+1}</span>
         <span class="card-title">${s.title}<small>${s.sub}</small></span>
         <span class="chevron">›</span>
