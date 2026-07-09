@@ -262,6 +262,36 @@
     margin-left:auto;
   }
 
+  .notes-block{
+    margin-top:14px;
+  }
+  .notes-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-bottom:6px;
+  }
+  .notes-content{
+    min-height:52px;
+    padding:10px 12px;
+    background:var(--bg-raised);
+    border:1px solid var(--rule);
+    border-radius:2px;
+    font-family:var(--sans);
+    font-size:13.5px;
+    line-height:1.5;
+    color:var(--ink);
+    outline:none;
+  }
+  .notes-content:focus{border-color:var(--accent);}
+  .notes-content:empty:before{
+    content:attr(data-placeholder);
+    color:var(--ink-faint);
+    font-style:italic;
+  }
+
   /* ===== Scorecard summary ===== */
   .summary{
     margin-top:40px;
@@ -342,6 +372,39 @@
     .sheet{padding:32px 16px 80px;}
     h1{font-size:27px;}
     .checks td:first-child{width:40%;font-size:10.5px;}
+  }
+
+  @media print{
+    @page{margin:14mm 12mm;}
+    body{background:#fff;color:#1A1814;font-size:11px;}
+    .sheet{max-width:100%;padding:0;}
+    .masthead{border-bottom:1px solid #999;padding-bottom:10px;margin-bottom:10px;}
+    .masthead-row{margin-bottom:8px;}
+    h1{font-size:19px;margin-bottom:3px;}
+    .subtitle, .core-question, .tracker-label, .tracker, .oneliner, .actions{display:none !important;}
+    .card{box-shadow:none;border:none;border-bottom:1px solid #ddd;border-radius:0;margin-bottom:0;break-inside:avoid;page-break-inside:avoid;}
+    .card-head{padding:8px 0 4px;cursor:default;}
+    .card-num{color:#8A8676;}
+    .card-title{font-size:14px;}
+    .card-title small{display:none;}
+    .chevron{display:none;}
+    .card-body{max-height:none !important;overflow:visible !important;}
+    .card-body-inner{padding:0 0 10px;border-top:none;padding-top:0;}
+    .checks, .redflag, .explain-btn, .explain-panel{display:none !important;}
+    .score-row{margin-top:0;padding-top:0;border-top:none;gap:8px;}
+    .score-label{font-size:9px;}
+    .score-btns{display:none !important;}
+    .score-note{margin-left:0;font-size:12px;font-weight:600;color:#1A1814;font-family:var(--mono);}
+    .notes-block{margin-top:6px;}
+    .notes-label{font-size:9px;margin-bottom:3px;}
+    .notes-content{background:none;border:none;padding:0;min-height:auto;font-size:11.5px;color:#1A1814;}
+    .notes-content:empty:before{content:"—";font-style:normal;color:#B5AFA3;}
+    .summary{border:1px solid #999;box-shadow:none;padding:12px 14px;margin-top:12px;break-inside:avoid;}
+    .summary h2{font-size:15px;}
+    .summary .sub{font-size:9px;}
+    .summary-grid{font-size:11px;gap:3px 12px;}
+    .summary-total .tval{font-size:20px;}
+    .verdict{font-size:11px;padding:8px 10px;margin-top:8px;}
   }
 </style>
 </head>
@@ -480,7 +543,7 @@ const SECTIONS = [
 ];
 
 const state = {}; // key -> {open: bool, score: int|null}
-SECTIONS.forEach(s => state[s.key] = {open: false, score: null});
+SECTIONS.forEach(s => state[s.key] = {open: false, score: null, notes: ''});
 
 function render(){
   const cardsEl = document.getElementById('cards');
@@ -512,6 +575,10 @@ function render(){
             <div class="score-btns">${scoreBtns}</div>
             <span class="score-note">${st.score ? st.score+' / 5' : 'not yet scored'}</span>
           </div>
+          <div class="notes-block">
+            <div class="notes-label">Notes</div>
+            <div class="notes-content" contenteditable="true" data-placeholder="Add your notes on this dimension…" oninput="onNotesInput('${s.key}', this)" onclick="event.stopPropagation()">${escapeHTML(st.notes)}</div>
+          </div>
         </div>
       </div>
     `;
@@ -519,6 +586,16 @@ function render(){
   });
   renderTracker();
   renderSummary();
+}
+
+function escapeHTML(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+function onNotesInput(key, el){
+  state[key].notes = el.innerText;
 }
 
 function toggleCard(key){
@@ -590,7 +667,7 @@ function renderSummary(){
 }
 
 function resetAll(){
-  SECTIONS.forEach(s => state[s.key].score = null);
+  SECTIONS.forEach(s => { state[s.key].score = null; state[s.key].notes = ''; });
   render();
 }
 
